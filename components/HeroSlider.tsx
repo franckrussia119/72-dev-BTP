@@ -1,47 +1,24 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import { IMG } from '@/lib/images'
+import type { Img } from '@/cms/types'
 
-const slides = [
-  {
-    bg: IMG.slide1Bg,
-    card: IMG.slide1Card,
-    eyebrow: 'Premium Construction Since 2021',
-    title: 'We Build',
-    titleStrong: 'What Others Dream',
-    lead: 'We handle each project with the same level of excellence and dedication — premium construction across Cameroon and West Africa.',
-  },
-  {
-    bg: IMG.slide2Bg,
-    card: IMG.slide2Card,
-    eyebrow: 'Infrastructure Specialists',
-    title: 'Building Africa',
-    titleStrong: 'One Project at a Time',
-    lead: 'Durable roads, bridges and civil works engineered for Africa\u2019s terrain — connecting communities and boosting trade.',
-  },
-  {
-    bg: IMG.slide3Bg,
-    card: IMG.slide3Card,
-    eyebrow: 'Turnkey Delivery',
-    title: 'From Design',
-    titleStrong: 'to Handover',
-    lead: 'Turnkey delivery from concept to completion, on time and on budget, with award-winning quality and certifications.',
-  },
-]
+export type Slide = { bg: Img; card: Img; eyebrow: string; title: string; titleStrong: string; lead: string }
 
-export default function HeroSlider() {
+export default function HeroSlider({ slides, button }: { slides: Slide[]; button: string }) {
   const [slide, setSlide] = useState(0)
   const total = slides.length
 
   const go = useCallback((i: number) => setSlide(((i % total) + total) % total), [total])
 
   useEffect(() => {
+    if (total < 2) return
     const t = setInterval(() => setSlide((p) => (p + 1) % total), 5500)
     return () => clearInterval(t)
   }, [total])
 
   const s = slides[slide]
+  if (!s) return null
 
   return (
     <section className="hero">
@@ -49,7 +26,7 @@ export default function HeroSlider() {
         <div
           key={i}
           className={'hero-slide' + (i === slide ? ' active' : '')}
-          style={{ backgroundImage: `url(${sl.bg})` }}
+          style={{ backgroundImage: sl.bg.src ? `url(${sl.bg.src})` : undefined, backgroundPosition: sl.bg.pos || 'center' }}
         />
       ))}
       <div className="hero-overlay" />
@@ -57,8 +34,8 @@ export default function HeroSlider() {
       <div className="hero-content">
         <div className="hero-card" key={'card-' + slide}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={s.card} alt={s.titleStrong} className="hero-card-img reveal" />
-          <Link href="/contact" className="hero-card-btn">Request Our Brochure</Link>
+          {s.card.src && <img src={s.card.src} alt={s.card.alt || s.titleStrong} className="hero-card-img reveal" style={{ objectPosition: s.card.pos || 'center' }} />}
+          {button && <Link href="/contact" className="hero-card-btn">{button}</Link>}
         </div>
 
         <div className="hero-text" key={'text-' + slide}>
@@ -80,7 +57,7 @@ export default function HeroSlider() {
         </div>
       </div>
 
-      <div className="hero-dots">
+      {total > 1 && <div className="hero-dots">
         {slides.map((_, i) => (
           <button
             key={i}
@@ -89,12 +66,12 @@ export default function HeroSlider() {
             onClick={() => go(i)}
           />
         ))}
-      </div>
+      </div>}
 
-      <div className="hero-num">
+      {total > 1 && <div className="hero-num">
         <strong>{String(slide + 1).padStart(2, '0')}</strong>
         &nbsp;/&nbsp;{String(total).padStart(2, '0')}
-      </div>
+      </div>}
     </section>
   )
 }

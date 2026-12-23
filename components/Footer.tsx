@@ -1,26 +1,31 @@
 import Link from 'next/link'
+import { getContent } from '@/cms/store'
+
+const SOCIAL: [string, string, string][] = [['facebook', 'ti-brand-facebook', 'Facebook'], ['linkedin', 'ti-brand-linkedin', 'LinkedIn'], ['instagram', 'ti-brand-instagram', 'Instagram'], ['youtube', 'ti-brand-youtube', 'YouTube']]
 
 export default function Footer() {
+  const { site, services } = getContent()
+  const social = SOCIAL.filter(([k]) => (site.social as Record<string, string>)[k])
   return (
     <footer className="footer">
       <div className="footer-top">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18 }}>
-            <div className="logo-mark"><span>72</span></div>
-            <span className="logo-name">72dev-btp</span>
+            <div className="logo-mark"><span>{site.logoMark}</span></div>
+            <span className="logo-name">{site.logoName}</span>
           </div>
-          <div className="ft-desc">
-            Premium construction, infrastructure and engineering services across
-            Cameroon and West Africa. Building brighter futures for Africa since 2021.
-          </div>
+          <div className="ft-desc">{site.footerText}</div>
+          {social.length > 0 && (
+            <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
+              {social.map(([k, icon, label]) => (
+                <a key={k} href={(site.social as Record<string, string>)[k]} target="_blank" rel="noopener noreferrer" aria-label={label} className="ft-social"><i className={`ti ${icon}`} /></a>
+              ))}
+            </div>
+          )}
         </div>
         <div>
           <div className="ft-h">Services</div>
-          <Link href="/services" className="ft-link">Road Construction</Link>
-          <Link href="/services" className="ft-link">Bridge Construction</Link>
-          <Link href="/services" className="ft-link">Building Construction</Link>
-          <Link href="/services" className="ft-link">Infrastructure</Link>
-          <Link href="/services" className="ft-link">Renovation</Link>
+          {services.details.slice(0, 5).map((d) => <Link key={d.title} href="/services" className="ft-link">{d.title}</Link>)}
         </div>
         <div>
           <div className="ft-h">Company</div>
@@ -31,15 +36,15 @@ export default function Footer() {
         </div>
         <div>
           <div className="ft-h">Contact</div>
-          <span className="ft-link">Yaoundé, Cameroon</span>
-          <a href="tel:+237650000000" className="ft-link">+237 650 000 000</a>
-          <a href="mailto:info@72dev-btp.com" className="ft-link">info@72dev-btp.com</a>
-          <span className="ft-link">Mon — Sat: 8am to 6pm</span>
+          {site.address && <span className="ft-link">{site.address}</span>}
+          {site.phone && <a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`} className="ft-link">{site.phone}</a>}
+          {site.email && <a href={`mailto:${site.email}`} className="ft-link" style={{ wordBreak: 'break-all' }}>{site.email}</a>}
+          {site.hours && <span className="ft-link">{site.hours}</span>}
         </div>
       </div>
       <div className="footer-bottom">
-        <span className="ft-copy">© 2021 — {new Date().getFullYear()} 72dev-BTP SARL. All rights reserved.</span>
-        <span className="ft-badge">ISO CERTIFIED</span>
+        <span className="ft-copy">© {new Date().getFullYear()} {site.legalName}. All rights reserved.</span>
+        {site.footerBadge && <span className="ft-badge">{site.footerBadge}</span>}
       </div>
     </footer>
   )

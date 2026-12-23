@@ -11,7 +11,7 @@ const links = [
   { href: '/contact', label: 'Contact' },
 ]
 
-export default function Navbar() {
+export default function Navbar({ logoMark, logoName, logoSub, cta }: { logoMark: string; logoName: string; logoSub: string; cta: string }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const pathname = usePathname()
@@ -26,11 +26,11 @@ export default function Navbar() {
 
   return (
     <nav className="nav" style={{ boxShadow: scrolled ? '0 6px 30px rgba(0,0,0,0.45)' : 'none' }}>
-      <Link href="/" className="logo-wrap" aria-label="72dev-BTP home">
-        <div className="logo-mark"><span>72</span></div>
+      <Link href="/" className="logo-wrap" aria-label={`${logoName} home`}>
+        <div className="logo-mark"><span>{logoMark}</span></div>
         <div>
-          <div className="logo-name">72dev-btp</div>
-          <div className="logo-sub">Construction &amp; Engineering</div>
+          <div className="logo-name">{logoName}</div>
+          <div className="logo-sub">{logoSub}</div>
         </div>
       </Link>
 
@@ -46,11 +46,12 @@ export default function Navbar() {
         ))}
       </div>
 
-      <Link href="/contact" className="nav-cta">Get a Quote</Link>
+      <Link href="/contact" className="nav-cta">{cta}</Link>
 
       <button
         className="mobile-toggle"
-        aria-label="Toggle menu"
+        aria-label={open ? 'Close menu' : 'Open menu'}
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
         <span /><span /><span />
@@ -67,7 +68,7 @@ export default function Navbar() {
               {l.label}
             </Link>
           ))}
-          <Link href="/contact" className="nav-cta" style={{ textAlign: 'center' }}>Get a Quote</Link>
+          <Link href="/contact" className="nav-cta" style={{ textAlign: 'center' }}>{cta}</Link>
         </div>
       )}
     </nav>
