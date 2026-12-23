@@ -1,4 +1,4 @@
-// Runs during the Docker build, before `next build`.
+// Runs before `next build` (it is part of the `npm run build` command).
 // Uploading a new version through GitHub's website adds and replaces files
 // but never deletes old ones. Old pages left behind can break the build, so
 // every file that is not listed in scripts/release-files.txt is removed from the build
@@ -17,10 +17,13 @@ function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const abs = path.join(dir, e.name)
     const rel = path.relative(root, abs).split(path.sep).join('/')
+    if (dir === root && (SKIP.has(e.name) || e.name.startsWith('.'))) continue // dependencies, build output, build tool files
     if (e.isDirectory()) {
-      if (SKIP.has(e.name) && dir === root) continue
+      if (dir === root && (SKIP.has(e.name) || e.name.startsWith('.'))) continue
       walk(abs)
       if (fs.readdirSync(abs).length === 0) fs.rmdirSync(abs)
+    } else if (dir === root && e.name.startsWith('.')) {
+      continue // build tool files (.env, .nixpacks…) are never touched
     } else if (!keep.has(rel)) {
       fs.rmSync(abs, { force: true }); removed++
       console.log('prune: removed old file', rel)
